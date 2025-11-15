@@ -67,7 +67,10 @@ if __name__ == '__main__':
     # Start scheduler
     scheduler.start()
     
+    # Get port from environment variable (for deployment) or use 5000 (for local)
+    port = int(os.environ.get('PORT', 5000))
+    
     try:
-        app.run(debug=True, use_reloader=False)
+        app.run(host='0.0.0.0', port=port, debug=True, use_reloader=False)
     except (KeyboardInterrupt, SystemExit):
         scheduler.shutdown()
