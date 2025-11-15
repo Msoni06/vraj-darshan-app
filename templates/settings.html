@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Vraj Darshan{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h2 class="mb-4"><i class="bi bi-gear"></i> Settings</h2>
+        
+        <!-- Language Settings -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-translate"></i> Language Settings</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('update_language') }}">
+                    <div class="mb-3">
+                        <label for="language" class="form-label">Application Language</label>
+                        <select class="form-select" id="language" name="language">
+                            <option value="en" {% if settings.get('language', 'en') == 'en' %}selected{% endif %}>English</option>
+                            <option value="gu" {% if settings.get('language', 'en') == 'gu' %}selected{% endif %}>ગુજરાતી (Gujarati)</option>
+                        </select>
+                        <div class="form-text">Select your preferred language for the application</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-info">
+                        <i class="bi bi-check-circle"></i> Save Language
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Notification Settings -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-bell"></i> Notification Settings</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('update_notifications') }}">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifications_enabled" 
+                                   name="notifications_enabled" 
+                                   {% if settings.notifications_enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="notifications_enabled">
+                                Enable Event Reminders
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reminder_lead_time" class="form-label">Reminder Lead Time</label>
+                        <select class="form-select" id="reminder_lead_time" name="reminder_lead_time">
+                            <option value="1" {% if settings.reminder_lead_time == 1 %}selected{% endif %}>1 hour before</option>
+                            <option value="6" {% if settings.reminder_lead_time == 6 %}selected{% endif %}>6 hours before</option>
+                            <option value="12" {% if settings.reminder_lead_time == 12 %}selected{% endif %}>12 hours before</option>
+                            <option value="24" {% if settings.reminder_lead_time == 24 %}selected{% endif %}>24 hours before</option>
+                            <option value="48" {% if settings.reminder_lead_time == 48 %}selected{% endif %}>48 hours before</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Save Notification Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Profile Settings -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Profile Settings</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('update_profile') }}">
+                    <div class="mb-3">
+                        <label for="new_username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="new_username" name="new_username" 
+                               value="{{ current_user.username }}" placeholder="Leave blank to keep current">
+                        <div class="form-text">Current: {{ current_user.username }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" 
+                               placeholder="Leave blank to keep current password">
+                        <div class="form-text">Only fill this if you want to change your password</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- All Users List -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Registered Users</h5>
+            </div>
+            <div class="card-body">
+                {% if all_users %}
+                <ul class="list-group">
+                    {% for user in all_users %}
+                    <li class="list-group-item d-flex align-items-center">
+                        <i class="bi bi-person-circle me-2"></i>
+                        {{ user }}
+                        {% if user == current_user.username %}
+                        <span class="badge bg-primary ms-auto">You</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No users registered yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

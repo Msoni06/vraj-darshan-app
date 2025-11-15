@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.events }} - {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="events-page-header">
+            <h2><i class="bi bi-list-ul"></i> {{ t.all_events }}</h2>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('export_csv') }}" class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> {{ t.export_csv }}
+                </a>
+                <a href="{{ url_for('export_json') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-file-earmark-code"></i> {{ t.export_json }}
+                </a>
+            </div>
+        </div>
+        
+        <!-- Search and Filter -->
+        <div class="card events-filter-card">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <input type="text" id="searchInput" class="form-control" 
+                               placeholder="{{ t.search_events }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select id="filterType" class="form-select">
+                            <option value="all">{{ t.all_events_filter }}</option>
+                            <option value="upcoming">{{ t.upcoming }}</option>
+                            <option value="past">{{ t.past }}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button id="clearFilters" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-x-circle"></i> {{ t['clear'] }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Events List -->
+        <div id="eventsList">
+            {% if events %}
+                <div class="row g-4">
+                    {% for event in events %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 shadow-sm event-card">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ event.name }}</h5>
+                                <hr>
+                                <p class="mb-2">
+                                    <i class="bi bi-calendar-date text-primary"></i>
+                                    <strong>{{ t.date }}:</strong> {{ event.date|ddmmyyyy }}
+                                </p>
+                                <p class="mb-2">
+                                    <i class="bi bi-clock text-primary"></i>
+                                    <strong>{{ t.time }}:</strong> {{ event.time }}
+                                </p>
+                                {% if event.address %}
+                                <p class="mb-2">
+                                    <i class="bi bi-geo-alt text-primary"></i>
+                                    <strong>{{ t.address }}:</strong> {{ event.address }}
+                                </p>
+                                {% endif %}
+                                {% if event.note %}
+                                <p class="mb-2">
+                                    <i class="bi bi-sticky text-primary"></i>
+                                    <strong>{{ t.note }}:</strong> {{ event.note[:100] }}{% if event.note|length > 100 %}...{% endif %}
+                                </p>
+                                {% endif %}
+                                <p class="mb-0 text-muted small">
+                                    <i class="bi bi-person"></i>
+                                    {{ t.created_by }}: {{ event.created_by }}
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('edit_event', event_id=event.id) }}" 
+                                       class="btn btn-sm btn-outline-primary flex-fill">
+                                        <i class="bi bi-pencil"></i> {{ t.edit }}
+                                    </a>
+                                    <button onclick="confirmDelete('{{ event.id }}', '{{ event.name }}')" 
+                                            class="btn btn-sm btn-outline-danger flex-fill">
+                                        <i class="bi bi-trash"></i> {{ t.delete }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if total_pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item {% if page == 1 %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('view_events', page=page-1) }}">{{ t.previous }}</a>
+                        </li>
+                        <li class="page-item disabled">
+                            <span class="page-link">{{ t.page }} {{ page }} {{ t.of }} {{ total_pages }}</span>
+                        </li>
+                        <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('view_events', page=page+1) }}">{{ t.next }}</a>
+                        </li>
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle fs-1 d-block mb-2"></i>
+                    <p class="mb-0">{{ t.no_events }} <a href="{{ url_for('book_event') }}">{{ t.create_first_event }}</a></p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{ t.confirm_delete }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>{{ t.are_you_sure_delete }} "<span id="deleteEventName"></span>"?</p>
+                <p class="text-danger mb-0">{{ t.cannot_be_undone }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ t.cancel }}</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">{{ t.delete }}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/events.js') }}"></script>
+<script>
+    function confirmDelete(eventId, eventName) {
+        document.getElementById('deleteEventName').textContent = eventName;
+        document.getElementById('deleteForm').action = `/events/${eventId}/delete`;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Vraj Darshan{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 mb-3">{{ t.welcome }}</h1>
+            <div class="mantra-scroll-container">
+                <p class="mantra-text">ॐ कृष्णाय वासुदेवाय हरये परमात्मने, प्रणतः क्लेशनाशाय गोविंदाय नमो नमः।</p>
+            </div>
+            <!-- PWA Install Button -->
+            <button id="installButton" class="btn btn-success mt-3" style="display: none;">
+                <i class="bi bi-download"></i> Install App on Your Device
+            </button>
+        </div>
+        
+        <!-- Live Clock -->
+        <div class="text-center mb-5 py-4">
+            <h2 class="mb-3">{{ t.current_time }}</h2>
+            <div id="liveClock" class="display-5 fw-bold text-primary"></div>
+            <div id="liveDate" class="text-muted mt-2"></div>
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <a href="{{ url_for('book_event') }}" class="btn btn-primary btn-lg w-100 py-4 shadow-sm">
+                    <i class="bi bi-plus-circle fs-1 d-block mb-2"></i>
+                    <span class="fs-5">{{ t.book_event }}</span>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a href="{{ url_for('view_events') }}" class="btn btn-success btn-lg w-100 py-4 shadow-sm">
+                    <i class="bi bi-list-ul fs-1 d-block mb-2"></i>
+                    <span class="fs-5">{{ t.view_update_events }}</span>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a href="{{ url_for('calendar') }}" class="btn btn-info btn-lg w-100 py-4 shadow-sm">
+                    <i class="bi bi-calendar3 fs-1 d-block mb-2"></i>
+                    <span class="fs-5">{{ t.calendar }}</span>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a href="{{ url_for('settings') }}" class="btn btn-warning btn-lg w-100 py-4 shadow-sm">
+                    <i class="bi bi-gear fs-1 d-block mb-2"></i>
+                    <span class="fs-5">{{ t.settings }}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize clock on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateClock();
+        setInterval(updateClock, 1000);
+    });
+</script>
+{% endblock %}

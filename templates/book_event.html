@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{% if edit_mode %}{{ t.edit_event }}{% else %}{{ t.book_event }}{% endif %} - {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="book-event-container">
+    <div class="card">
+        <div class="card-header">
+            <h2>
+                <i class="bi bi-{% if edit_mode %}pencil{% else %}plus-circle{% endif %}"></i>
+                {% if edit_mode %}{{ t.edit_event }}{% else %}{{ t.book_new_event }}{% endif %}
+            </h2>
+        </div>
+        <div class="card-body">
+                <form method="POST" id="eventForm">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">{{ t.event_name }} <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ event.name if edit_mode else '' }}" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="date" class="form-label">{{ t.date }} <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="date" name="date" 
+                                   value="{{ event.date if edit_mode else '' }}" required>
+                            <div class="form-text">{{ t.cannot_select_previous_month }}</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="time" class="form-label">{{ t.time }} <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="time" name="time" 
+                                   value="{{ event.time if edit_mode else '' }}" 
+                                   placeholder="2:30 PM" required>
+                            <div class="form-text">{{ t.time_format_hint }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">{{ t.address }}</label>
+                        <textarea class="form-control" id="address" name="address" 
+                                  rows="2" maxlength="250">{{ event.address if edit_mode else '' }}</textarea>
+                        <div class="form-text">
+                            <span id="addressCount">0</span>/250 {{ t.characters }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="note" class="form-label">{{ t.note }}</label>
+                        <textarea class="form-control" id="note" name="note" 
+                                  rows="4" maxlength="500">{{ event.note if edit_mode else '' }}</textarea>
+                        <div class="form-text">
+                            <span id="noteCount">0</span>/500 {{ t.characters }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('view_events') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> {{ t.cancel }}
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> {{ t.save_event }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/events.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const noteTextarea = document.getElementById('note');
+        const addressTextarea = document.getElementById('address');
+        const noteCount = document.getElementById('noteCount');
+        const addressCount = document.getElementById('addressCount');
+        
+        // Update character counts
+        function updateCounts() {
+            noteCount.textContent = noteTextarea.value.length;
+            addressCount.textContent = addressTextarea.value.length;
+        }
+        
+        noteTextarea.addEventListener('input', updateCounts);
+        addressTextarea.addEventListener('input', updateCounts);
+        
+        // Initialize counts
+        updateCounts();
+        
+        // Form validation
+        document.getElementById('eventForm').addEventListener('submit', function(e) {
+            if (!validateEventForm()) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}
